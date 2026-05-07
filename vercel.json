@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/supabase-dashboard.html" }
+  ]
+}

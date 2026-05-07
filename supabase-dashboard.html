@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GeniusGrid Smarthouse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="supabase-dashboard.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Lewati ke konten</a>
+    <div id="errorToast" class="error-toast" hidden></div>
+
+    <!-- SETUP MODAL -->
+    <div id="setupOverlay" class="setup-overlay" role="dialog" aria-modal="true" aria-labelledby="setupTitle" hidden>
+      <div class="setup-modal">
+        <div class="setup-modal-head">
+          <strong id="setupTitle">Konfigurasi Koneksi</strong>
+          <button class="setup-close" id="setupClose" type="button" aria-label="Tutup">&#x2715;</button>
+        </div>
+        <p class="setup-desc">Kredensial disimpan di browser kamu — tidak dikirim ke server manapun.</p>
+        <form id="setupForm" novalidate>
+          <div class="setup-group">
+            <p class="setup-group-label">Supabase</p>
+            <label class="setup-field">
+              <span>Project URL <span class="setup-req">*</span></span>
+              <input id="cfgSupabaseUrl" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off" spellcheck="false" />
+              <span class="setup-hint">Settings → API → Project URL</span>
+            </label>
+            <label class="setup-field">
+              <span>Anon Key <span class="setup-req">*</span></span>
+              <input id="cfgAnonKey" type="password" placeholder="eyJ..." autocomplete="off" spellcheck="false" />
+              <span class="setup-hint">Settings → API → anon public</span>
+            </label>
+          </div>
+          <div class="setup-group">
+            <p class="setup-group-label">Telegram <span class="setup-opt">(opsional)</span></p>
+            <label class="setup-field">
+              <span>Bot Token</span>
+              <input id="cfgTelegramToken" type="password" placeholder="1234567890:AAH..." autocomplete="off" spellcheck="false" />
+              <span class="setup-hint">Dari @BotFather</span>
+            </label>
+            <label class="setup-field">
+              <span>Chat ID</span>
+              <input id="cfgChatId" type="text" placeholder="123456789" autocomplete="off" spellcheck="false" />
+            </label>
+            <label class="setup-field">
+              <span>URL Dashboard</span>
+              <input id="cfgDashboardUrl" type="url" placeholder="https://domain-kamu.vercel.app" autocomplete="off" spellcheck="false" />
+              <span class="setup-hint">Disertakan sebagai link di pesan Telegram</span>
+            </label>
+          </div>
+          <p id="setupError" class="setup-error" hidden></p>
+          <div class="setup-actions">
+            <button class="btn btn-primary" type="submit">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <main id="main" class="shell">
+      <header class="topbar" aria-label="Navigasi atas">
+        <div class="brand">
+          <img class="brand-logo" src="logo-vector.svg" alt="Logo GeniusGrid" />
+          <div>
+            <p class="eyebrow">Smarthouse</p>
+            <h1>GeniusGrid</h1>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="liveness" role="status" aria-live="polite">
+            <span class="liveness-dot" id="livenessDot" data-state="idle"></span>
+            <div class="liveness-text">
+              <strong id="livenessLabel">Tidak ada data</strong>
+              <span id="livenessAgo">-</span>
+            </div>
+          </div>
+          <button class="btn btn-demo" id="demoButton" type="button">Demo</button>
+          <button class="btn btn-secondary" id="setupButton" type="button">Setup</button>
+          <button class="btn btn-secondary" id="refreshButton" type="button">Refresh</button>
+        </div>
+      </header>
+
+      <section class="hero" aria-label="Ringkasan rumah">
+        <article class="hero-card hero-occupancy" id="heroOccupancy">
+          <div class="hero-icon" aria-hidden="true"></div>
+          <div class="hero-body">
+            <span class="hero-label">Status Rumah</span>
+            <strong class="hero-value" id="occupancyState">—</strong>
+            <span class="hero-foot" id="occupancyFoot">Belum ada data sensor</span>
+          </div>
+        </article>
+        <article class="hero-card hero-power">
+          <div class="hero-icon" aria-hidden="true"></div>
+          <div class="hero-body">
+            <span class="hero-label">Total Daya Aktif</span>
+            <strong class="hero-value" id="totalPower">0 W</strong>
+            <span class="hero-foot" id="totalCost">Estimasi Rp0 / jam</span>
+          </div>
+        </article>
+        <article class="hero-card hero-cost">
+          <div class="hero-icon" aria-hidden="true"></div>
+          <div class="hero-body">
+            <span class="hero-label">Tagihan Bulan Ini</span>
+            <strong class="hero-value" id="totalMonthly">Rp0</strong>
+            <span class="hero-foot" id="totalDaily">Proyeksi akhir bulan: Rp0</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="recommendations card" aria-label="Rekomendasi hemat">
+        <header class="card-head">
+          <div>
+            <h2>Rekomendasi Cerdas</h2>
+            <p class="card-sub">Rekomendasi otomatis siap dipakai cepat.</p>
+          </div>
+          <button class="btn btn-secondary" id="runAnalysisBtn" type="button" disabled>Analisa</button>
+        </header>
+        <div id="recList" class="rec-list"></div>
+      </section>
+
+      <section class="toolbar" aria-label="Aksi cepat">
+        <button class="btn btn-secondary" id="allRelayToggle" type="button" aria-pressed="false">Semua OFF</button>
+      </section>
+
+      <section class="circuit-grid" id="circuitGrid" aria-live="polite"></section>
+
+      <section class="charts" aria-label="Grafik historis">
+        <article class="chart-card chart-wide">
+          <div class="chart-head">
+            <div>
+              <h2>Daya vs Waktu</h2>
+              <p class="chart-sub">Rata-rata daya per rangkaian</p>
+            </div>
+            <div class="range-toggle" role="group" aria-label="Rentang waktu">
+              <button type="button" class="range-btn" data-range="1h">1 jam</button>
+              <button type="button" class="range-btn" data-range="24h">24 jam</button>
+              <button type="button" class="range-btn" data-range="7d">7 hari</button>
+              <button type="button" class="range-btn" data-range="30d">30 hari</button>
+            </div>
+          </div>
+          <div class="chart-body">
+            <div class="chart-wrap">
+              <canvas id="powerChart" aria-label="Grafik daya vs waktu"></canvas>
+            </div>
+          </div>
+        </article>
+
+        <article class="chart-card">
+          <div class="chart-head">
+            <div>
+              <h2>Energi Harian</h2>
+              <p class="chart-sub">30 hari terakhir (kWh)</p>
+            </div>
+          </div>
+          <div class="chart-body">
+            <div class="chart-wrap">
+              <canvas id="energyChart" aria-label="Grafik energi harian"></canvas>
+            </div>
+          </div>
+        </article>
+
+        <article class="chart-card">
+          <div class="chart-head">
+            <div>
+              <h2>Suhu Ruangan</h2>
+              <p class="chart-sub">24 jam terakhir (°C)</p>
+            </div>
+          </div>
+          <div class="chart-body">
+            <div class="chart-wrap chart-wrap-sm">
+              <canvas id="tempChart" aria-label="Grafik suhu vs waktu"></canvas>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <template id="circuitCardTemplate">
+      <article class="circuit-card">
+        <div class="circuit-head">
+          <div class="circuit-title">
+            <p class="card-kicker">
+              <span data-field="kickerRelay">Relay</span>
+              <span class="type-badge" data-field="typeBadge" data-type="lainnya">Lainnya</span>
+            </p>
+            <h2 class="circuit-name" data-field="name" tabindex="0" role="textbox"
+                aria-label="Nama rangkaian (klik untuk edit)" contenteditable="true" spellcheck="false"></h2>
+          </div>
+          <button class="relay-toggle" type="button" data-field="toggle" aria-pressed="false">
+            <span class="toggle-label">OFF</span>
+          </button>
+        </div>
+
+        <div class="circuit-body">
+          <div class="metric-row">
+            <div class="metric metric-power">
+              <span>Daya</span>
+              <strong data-field="power">0 W</strong>
+            </div>
+            <div class="metric">
+              <span>Energi</span>
+              <strong data-field="energy">0 Wh</strong>
+            </div>
+            <div class="metric">
+              <span>Est/Jam</span>
+              <strong data-field="cost">Rp0</strong>
+            </div>
+            <div class="metric">
+              <span>Suhu</span>
+              <strong data-field="temp">—</strong>
+            </div>
+          </div>
+
+          <p class="reading-time" data-field="time">Belum ada data</p>
+
+          <button type="button" class="circuit-expand-btn" data-field="expandBtn" aria-expanded="false">
+            <span>Pengaturan</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+
+          <div class="circuit-settings" data-field="settingsPanel" hidden>
+            <div class="device-config">
+              <label class="field">
+                <span>Tipe perangkat</span>
+                <select data-field="circuitType">
+                  <option value="kipas">Kipas</option>
+                  <option value="kulkas">Kulkas</option>
+                  <option value="lampu">Lampu</option>
+                  <option value="lainnya">Lainnya</option>
+                </select>
+              </label>
+              <div class="threshold-slot" data-field="thresholdSlot" hidden>
+                <label class="field">
+                  <span>Threshold suhu (°C) — kipas auto ON jika suhu di atas nilai ini</span>
+                  <input type="number" min="20" max="40" step="0.5" inputmode="decimal" data-field="tempThreshold" />
+                </label>
+                <p class="threshold-help">Default 33°C</p>
+              </div>
+            </div>
+
+            <div class="mode-row" role="group" aria-label="Mode kontrol">
+              <button type="button" class="mode-btn" data-mode="manual">Manual</button>
+              <button type="button" class="mode-btn" data-mode="schedule">Jadwal</button>
+              <button type="button" class="mode-btn" data-mode="auto">Otomatis</button>
+            </div>
+            <p class="mode-hint" data-field="modeHint"></p>
+
+            <div class="schedule-card" data-field="scheduleCard" hidden>
+              <header>
+                <strong>Pengaturan Jadwal</strong>
+                <label class="switch">
+                  <input type="checkbox" data-field="scheduleEnabled" />
+                  <span>Aktif</span>
+                </label>
+              </header>
+              <div class="schedule-times">
+                <label class="field">
+                  <span>Nyala</span>
+                  <input type="time" data-field="onTime" />
+                </label>
+                <label class="field">
+                  <span>Mati</span>
+                  <input type="time" data-field="offTime" />
+                </label>
+              </div>
+              <div class="days-row" role="group" aria-label="Hari aktif">
+                <button type="button" class="day-btn" data-day="0">Sen</button>
+                <button type="button" class="day-btn" data-day="1">Sel</button>
+                <button type="button" class="day-btn" data-day="2">Rab</button>
+                <button type="button" class="day-btn" data-day="3">Kam</button>
+                <button type="button" class="day-btn" data-day="4">Jum</button>
+                <button type="button" class="day-btn" data-day="5">Sab</button>
+                <button type="button" class="day-btn" data-day="6">Min</button>
+              </div>
+              <button class="btn btn-primary" type="button" data-field="saveSchedule">Simpan Jadwal</button>
+            </div>
+
+            <form class="tariff-form">
+              <label class="field">
+                <span>Tarif / kWh</span>
+                <input name="tariff" inputmode="decimal" />
+              </label>
+              <button class="btn" type="submit">Simpan</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <script src="supabase-dashboard.js"></script>
+  </body>
+</html>
