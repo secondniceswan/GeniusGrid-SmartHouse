@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Simulator Daya AC Lokal</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="web-simulator.css?v=3d-view-10" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <main class="workspace">
+        <header class="topbar">
+          <div class="project-name">
+            <span class="status-dot" id="statusDot"></span>
+            <span>Monitoring Daya AC ESP32-S3</span>
+          </div>
+          <div class="sim-actions">
+            <a class="text-button" href="supabase-dashboard.html">Supabase</a>
+            <button class="text-button mode-button active" id="view3dButton" type="button">3D</button>
+            <button class="text-button mode-button" id="view2dButton" type="button">2D</button>
+            <button class="text-button" id="cleanWireButton" type="button">Clean</button>
+            <button class="icon-button primary" id="runButton" type="button" title="Mulai simulasi" aria-label="Mulai simulasi">
+              <span id="runIcon">▶</span>
+            </button>
+            <button class="icon-button" id="resetButton" type="button" title="Reset penghitung energi" aria-label="Reset penghitung energi">↺</button>
+            <button class="text-button" id="fitButton" type="button">Fit</button>
+          </div>
+        </header>
+
+        <section class="canvas-shell" aria-label="Circuit canvas">
+          <section class="scene3d-shell active" id="scene3dShell" aria-label="3D circuit viewer">
+            <canvas id="scene3dCanvas"></canvas>
+            <div class="pseudo3d-stage" id="pseudo3dStage" hidden aria-label="Pseudo 3D circuit viewer"></div>
+            <div class="scene3d-hud">
+              <span id="scene3dStatus">WebGL high-performance mode</span>
+              <button class="text-button" id="scene3dResetCamera" type="button">Reset Kamera</button>
+            </div>
+            <div class="scene3d-fallback" id="scene3dFallback" hidden>WebGL tidak tersedia. Gunakan mode 2D.</div>
+          </section>
+          <div class="canvas-tools">
+            <button class="tool-button" id="zoomOutButton" type="button" title="Perkecil" aria-label="Perkecil">−</button>
+            <button class="tool-button" id="zoomInButton" type="button" title="Perbesar" aria-label="Perbesar">+</button>
+            <button class="tool-button" id="wireButton" type="button" title="Alat kabel" aria-label="Alat kabel">⌁</button>
+            <button class="tool-button" id="deleteWireButton" type="button" title="Hapus kabel dipilih" aria-label="Hapus kabel dipilih">×</button>
+            <button class="text-button" id="autoRouteButton" type="button">Auto</button>
+          </div>
+          <div class="canvas-stage legacy-2d-shell" id="canvasStage">
+            <div class="circuit" id="circuit">
+              <svg class="wire-layer" viewBox="0 0 3400 1700" aria-hidden="true">
+                <defs>
+                  <filter id="wireGlow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="2" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+                <g id="dynamicWires"></g>
+                <g id="wireLabels"></g>
+                <path class="wire preview-wire" id="previewWire" d="" />
+              </svg>
+
+              <section class="part esp32" data-part="esp">
+                <div class="antenna"></div>
+                <div class="board-chip">ESP32-S3<br />WROOM-1</div>
+                <div class="pin-col left"></div>
+                <div class="pin-col right"></div>
+                <div class="esp-pin-pads" aria-hidden="true">
+                  <span class="esp-pad left important" style="--pin-y: 102px" title="3V3 -> CD4051 VDD">3V3 VDD</span>
+                  <span class="esp-pad left" style="--pin-y: 410px" title="GPIO10 -> ZMPT101B OUT">10 VOUT</span>
+                  <span class="esp-pad left muted" style="--pin-y: 432px" title="GPIO11 tidak dipakai">11</span>
+                  <span class="esp-pad left" style="--pin-y: 454px" title="GPIO30 -> Switch 1 signal">30 SW1</span>
+                  <span class="esp-pad left" style="--pin-y: 476px" title="GPIO31 -> Switch 2 signal">31 SW2</span>
+                  <span class="esp-pad left" style="--pin-y: 500px" title="5V -> sensors and relay VCC">5V VCC</span>
+                  <span class="esp-pad left" style="--pin-y: 524px" title="GND -> common ground">GND</span>
+                  <span class="esp-pad right" style="--pin-y: 88px">TX</span>
+                  <span class="esp-pad right" style="--pin-y: 110px">RX</span>
+                  <span class="esp-pad right muted" style="--pin-y: 154px" title="GPIO2 tidak dipakai">2</span>
+                  <span class="esp-pad right" style="--pin-y: 176px" title="GPIO42 -> CD4051 select A">42 MUXA</span>
+                  <span class="esp-pad right" style="--pin-y: 198px" title="GPIO41 -> CD4051 select B">41 MUXB</span>
+                  <span class="esp-pad right" style="--pin-y: 220px" title="GPIO40 -> CD4051 select C">40 MUXC</span>
+                  <span class="esp-pad right" style="--pin-y: 242px" title="GPIO39 -> Relay 1 IN">39 R1</span>
+                  <span class="esp-pad right" style="--pin-y: 264px" title="GPIO38 -> Relay 2 IN">38 R2</span>
+                  <span class="esp-pad right" style="--pin-y: 286px" title="GPIO37 -> Relay 3 IN">37 R3</span>
+                  <span class="esp-pad right" style="--pin-y: 308px" title="GPIO36 -> CD4051 COM ADC">36 ADC</span>
+                  <span class="esp-pad right" style="--pin-y: 330px" title="GPIO35 -> Relay 4 IN">35 R4</span>
+                  <span class="esp-pad right" style="--pin-y: 374px" title="GPIO32 -> Switch 3 signal">32 SW3</span>
+                  <span class="esp-pad right" style="--pin-y: 396px" title="GPIO33 -> Switch 4 signal">33 SW4</span>
+                </div>
+                <div class="usb-row">
+                  <span></span>
+                  <span></span>
+                </div>
+                <div class="part-label">ESP32-S3</div>
+              </section>
+
+              <section class="part mux" data-part="mux">
+                <div class="ic-pin left"></div>
+                <div class="ic-pin-labels left" aria-hidden="true">
+                  <span class="channel">CH 4</span>
+                  <span class="channel">CH 6</span>
+                  <span class="common">COM</span>
+                  <span class="channel">CH 7</span>
+                  <span class="channel">CH 5</span>
+                  <span class="enable">ENABLE</span>
+                  <span class="vee">VEE</span>
+                  <span class="vss">VSS</span>
+                </div>
+                <div class="ic-body">CD4051</div>
+                <div class="ic-pin-labels right" aria-hidden="true">
+                  <span class="vdd">VDD</span>
+                  <span class="channel">CH 2</span>
+                  <span class="channel">CH 1</span>
+                  <span class="channel">CH 0</span>
+                  <span class="channel">CH 3</span>
+                  <span class="select">CH A</span>
+                  <span class="select">CH B</span>
+                  <span class="select">CH C</span>
+                </div>
+                <div class="ic-pin right"></div>
+              </section>
+
+              <section class="part ac ac1" data-part="ac1">
+                <div class="ac-symbol">∿</div>
+                <div class="pin red-pin"></div>
+                <div class="pin blue-pin"></div>
+                <div class="part-label">AC 220V</div>
+              </section>
+
+              <section class="part fan fan1" data-part="fan1">
+                <div class="fan-ring">
+                  <div class="fan-blade blade-a"></div>
+                  <div class="fan-blade blade-b"></div>
+                  <div class="fan-blade blade-c"></div>
+                  <div class="fan-hub"></div>
+                </div>
+                <div class="part-label">Fan Load 1</div>
+              </section>
+
+              <section class="part sensor acs acs1" data-part="acs1">
+                <div class="terminal"></div>
+                <div class="sensor-title">ACS712</div>
+                <div class="sensor-sub">Current</div>
+                <div class="sensor-pins">GND OUT VCC</div>
+              </section>
+
+              <section class="part sensor zmpt zmpt1" data-part="zmpt1">
+                <div class="terminal"></div>
+                <div class="sensor-title">ZMPT101B</div>
+                <div class="sensor-sub">Voltage</div>
+                <div class="sensor-pins">GND OUT VCC</div>
+              </section>
+
+              <section class="part relay relay1" data-part="relay1">
+                <div class="relay-inputs">VCC<br />GND<br />IN</div>
+                <div class="relay-body">Relay</div>
+                <div class="relay-throws">NO<br />COM<br />NC</div>
+                <div class="relay-led"></div>
+              </section>
+
+              <section class="part wall-switch sw1" data-part="sw1">
+                <div class="switch-title">Switch 1</div>
+                <div class="switch-track"><span></span></div>
+                <div class="switch-pins">GPIO30 GND</div>
+              </section>
+
+              <section class="part ac ac2" data-part="ac2">
+                <div class="ac-symbol">∿</div>
+                <div class="pin red-pin"></div>
+                <div class="pin blue-pin"></div>
+                <div class="part-label">AC 220V</div>
+              </section>
+
+              <section class="part fan fan2" data-part="fan2">
+                <div class="fan-ring">
+                  <div class="fan-blade blade-a"></div>
+                  <div class="fan-blade blade-b"></div>
+                  <div class="fan-blade blade-c"></div>
+                  <div class="fan-hub"></div>
+                </div>
+                <div class="part-label">Fan Load 2</div>
+              </section>
+
+              <section class="part sensor acs acs2" data-part="acs2">
+                <div class="terminal"></div>
+                <div class="sensor-title">ACS712</div>
+                <div class="sensor-sub">Current</div>
+                <div class="sensor-pins">GND OUT VCC</div>
+              </section>
+
+              <section class="part relay relay2" data-part="relay2">
+                <div class="relay-inputs">VCC<br />GND<br />IN</div>
+                <div class="relay-body">Relay</div>
+                <div class="relay-throws">NO<br />COM<br />NC</div>
+                <div class="relay-led"></div>
+              </section>
+
+              <section class="part wall-switch sw2" data-part="sw2">
+                <div class="switch-title">Switch 2</div>
+                <div class="switch-track"><span></span></div>
+                <div class="switch-pins">GPIO31 GND</div>
+              </section>
+
+              <section class="part ac ac3" data-part="ac3">
+                <div class="ac-symbol">∿</div>
+                <div class="pin red-pin"></div>
+                <div class="pin blue-pin"></div>
+                <div class="part-label">AC 220V</div>
+              </section>
+
+              <section class="part fan fan3" data-part="fan3">
+                <div class="fan-ring">
+                  <div class="fan-blade blade-a"></div>
+                  <div class="fan-blade blade-b"></div>
+                  <div class="fan-blade blade-c"></div>
+                  <div class="fan-hub"></div>
+                </div>
+                <div class="part-label">Fan Load 3</div>
+              </section>
+
+              <section class="part sensor acs acs3" data-part="acs3">
+                <div class="terminal"></div>
+                <div class="sensor-title">ACS712</div>
+                <div class="sensor-sub">Current</div>
+                <div class="sensor-pins">GND OUT VCC</div>
+              </section>
+
+              <section class="part relay relay3" data-part="relay3">
+                <div class="relay-inputs">VCC<br />GND<br />IN</div>
+                <div class="relay-body">Relay</div>
+                <div class="relay-throws">NO<br />COM<br />NC</div>
+                <div class="relay-led"></div>
+              </section>
+
+              <section class="part wall-switch sw3" data-part="sw3">
+                <div class="switch-title">Switch 3</div>
+                <div class="switch-track"><span></span></div>
+                <div class="switch-pins">GPIO32 GND</div>
+              </section>
+
+              <section class="part ac ac4" data-part="ac4">
+                <div class="ac-symbol">∿</div>
+                <div class="pin red-pin"></div>
+                <div class="pin blue-pin"></div>
+                <div class="part-label">AC 220V</div>
+              </section>
+
+              <section class="part fan fan4" data-part="fan4">
+                <div class="fan-ring">
+                  <div class="fan-blade blade-a"></div>
+                  <div class="fan-blade blade-b"></div>
+                  <div class="fan-blade blade-c"></div>
+                  <div class="fan-hub"></div>
+                </div>
+                <div class="part-label">Fan Load 4</div>
+              </section>
+
+              <section class="part sensor acs acs4" data-part="acs4">
+                <div class="terminal"></div>
+                <div class="sensor-title">ACS712</div>
+                <div class="sensor-sub">Current</div>
+                <div class="sensor-pins">GND OUT VCC</div>
+              </section>
+
+              <section class="part relay relay4" data-part="relay4">
+                <div class="relay-inputs">VCC<br />GND<br />IN</div>
+                <div class="relay-body">Relay</div>
+                <div class="relay-throws">NO<br />COM<br />NC</div>
+                <div class="relay-led"></div>
+              </section>
+
+              <section class="part wall-switch sw4" data-part="sw4">
+                <div class="switch-title">Switch 4</div>
+                <div class="switch-track"><span></span></div>
+                <div class="switch-pins">GPIO33 GND</div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="serial-panel" aria-label="Serial Monitor">
+          <div class="serial-head">
+            <span>Serial Monitor</span>
+            <span id="serialState">berhenti</span>
+          </div>
+          <pre class="serial-output" id="serialOutput"></pre>
+          <form class="serial-form" id="serialForm">
+            <input id="serialInput" autocomplete="off" placeholder="Ketik perintah: on, off, toggle, reset..." />
+            <button type="submit">Kirim</button>
+          </form>
+        </section>
+      </main>
+
+      <aside class="inspector" aria-label="Kontrol simulasi">
+        <div class="panel-section">
+          <h2>Simulasi</h2>
+          <div class="metric-grid">
+            <div>
+              <span>Waktu Jalan</span>
+              <strong id="runtimeText">00:00</strong>
+            </div>
+            <div>
+              <span>Tegangan</span>
+              <strong id="voltageText">220V</strong>
+            </div>
+          </div>
+          <label class="range-field">
+            <span>PLN RMS</span>
+            <input id="voltageRange" type="range" min="180" max="250" step="1" value="220" />
+          </label>
+        </div>
+
+        <div class="panel-section">
+          <h2>Beban</h2>
+          <div class="load-card" data-load-card="0">
+            <div class="load-head">
+              <strong>Beban 1</strong>
+              <button class="small-button" data-command="toggle1" type="button">Toggle</button>
+            </div>
+            <label class="range-field">
+              <span>Resistor kipas</span>
+              <input data-resistance="0" type="range" min="40" max="500" step="0.1" value="183.3" />
+            </label>
+            <div class="load-stats" id="loadStats0"></div>
+            <div class="read-chart">
+              <div class="chart-head">
+                <span>Gelombang</span>
+                <span id="chartReadout0">Tidak ada jendela aktif</span>
+              </div>
+              <svg class="measurement-chart waveform-chart" data-waveform-chart="0" viewBox="0 0 240 116" role="img" aria-label="Gelombang tegangan dan arus Beban 1">
+                <line class="chart-grid" x1="10" y1="30" x2="230" y2="30"></line>
+                <line class="chart-divider" x1="10" y1="58" x2="230" y2="58"></line>
+                <line class="chart-grid" x1="10" y1="88" x2="230" y2="88"></line>
+                <text class="chart-axis-label voltage" x="12" y="16">V</text>
+                <text class="chart-axis-label current" x="12" y="74">I</text>
+                <polyline class="chart-line voltage" data-chart-line="voltage" points=""></polyline>
+                <polyline class="chart-line current" data-chart-line="current" points=""></polyline>
+              </svg>
+              <div class="chart-legend">
+                <span class="legend-voltage">V(t)</span>
+                <span class="legend-current">I(t)</span>
+              </div>
+            </div>
+            <div class="read-chart">
+              <div class="chart-head">
+                <span>Pavg</span>
+                <span id="pavgReadout0">0.00W</span>
+              </div>
+              <svg class="measurement-chart pavg-chart" data-pavg-chart="0" viewBox="0 0 240 76" role="img" aria-label="Grafik daya rata-rata Beban 1">
+                <line class="chart-grid" x1="10" y1="18" x2="230" y2="18"></line>
+                <line class="chart-grid" x1="10" y1="38" x2="230" y2="38"></line>
+                <line class="chart-grid" x1="10" y1="58" x2="230" y2="58"></line>
+                <polyline class="chart-line pavg" data-pavg-line points=""></polyline>
+              </svg>
+              <div class="chart-legend">
+                <span class="legend-pavg">Pavg</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="load-card" data-load-card="1">
+            <div class="load-head">
+              <strong>Beban 2</strong>
+              <button class="small-button" data-command="toggle2" type="button">Toggle</button>
+            </div>
+            <label class="range-field">
+              <span>Resistor kipas</span>
+              <input data-resistance="1" type="range" min="40" max="500" step="0.1" value="122.2" />
+            </label>
+            <div class="load-stats" id="loadStats1"></div>
+            <div class="read-chart">
+              <div class="chart-head">
+                <span>Gelombang</span>
+                <span id="chartReadout1">Tidak ada jendela aktif</span>
+              </div>
+              <svg class="measurement-chart waveform-chart" data-waveform-chart="1" viewBox="0 0 240 116" role="img" aria-label="Gelombang tegangan dan arus Beban 2">
+                <line class="chart-grid" x1="10" y1="30" x2="230" y2="30"></line>
+                <line class="chart-divider" x1="10" y1="58" x2="230" y2="58"></line>
+                <line class="chart-grid" x1="10" y1="88" x2="230" y2="88"></line>
+                <text class="chart-axis-label voltage" x="12" y="16">V</text>
+                <text class="chart-axis-label current" x="12" y="74">I</text>
+                <polyline class="chart-line voltage" data-chart-line="voltage" points=""></polyline>
+                <polyline class="chart-line current" data-chart-line="current" points=""></polyline>
+              </svg>
+              <div class="chart-legend">
+                <span class="legend-voltage">V(t)</span>
+                <span class="legend-current">I(t)</span>
+              </div>
+            </div>
+            <div class="read-chart">
+              <div class="chart-head">
+                <span>Pavg</span>
+                <span id="pavgReadout1">0.00W</span>
+              </div>
+              <svg class="measurement-chart pavg-chart" data-pavg-chart="1" viewBox="0 0 240 76" role="img" aria-label="Grafik daya rata-rata Beban 2">
+                <line class="chart-grid" x1="10" y1="18" x2="230" y2="18"></line>
+                <line class="chart-grid" x1="10" y1="38" x2="230" y2="38"></line>
+                <line class="chart-grid" x1="10" y1="58" x2="230" y2="58"></line>
+                <polyline class="chart-line pavg" data-pavg-line points=""></polyline>
+              </svg>
+              <div class="chart-legend">
+                <span class="legend-pavg">Pavg</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2>Kabel</h2>
+          <div class="swatch-row" aria-label="Warna kabel">
+            <button class="swatch active" data-wire-color="red" type="button" title="Kabel merah" aria-label="Kabel merah"></button>
+            <button class="swatch blue" data-wire-color="blue" type="button" title="Kabel biru" aria-label="Kabel biru"></button>
+            <button class="swatch black" data-wire-color="black" type="button" title="Kabel hitam" aria-label="Kabel hitam"></button>
+            <button class="swatch purple" data-wire-color="purple" type="button" title="Kabel ungu" aria-label="Kabel ungu"></button>
+            <button class="swatch orange" data-wire-color="orange" type="button" title="Kabel oranye" aria-label="Kabel oranye"></button>
+            <button class="swatch green" data-wire-color="green" type="button" title="Kabel hijau" aria-label="Kabel hijau"></button>
+          </div>
+          <div class="wire-readout" id="wireReadout">Tidak ada pin dipilih</div>
+        </div>
+
+        <div class="panel-section command-grid">
+          <button data-command="on" type="button">Semua ON</button>
+          <button data-command="off" type="button">Semua OFF</button>
+          <button data-command="toggle" type="button">Toggle</button>
+          <button data-command="reset" type="button">Reset</button>
+        </div>
+      </aside>
+    </div>
+
+    <script src="web-simulator.js?v=3d-view-10"></script>
+    <script type="module" src="web-simulator-3d.js?v=3d-view-10"></script>
+  </body>
+</html>

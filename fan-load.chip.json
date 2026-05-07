@@ -1,0 +1,8 @@
+{
+  "name": "Fan Load",
+  "author": "secondniceswan",
+  "pins": [
+    "L",
+    "N"
+  ]
+}

@@ -1,0 +1,284 @@
+{
+  "version": 1,
+  "author": "abiyulinx",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-s3-devkitc-1",
+      "id": "esp",
+      "top": 520,
+      "left": -170,
+      "attrs": {}
+    },
+    {
+      "type": "chip-cd4051b",
+      "id": "mux",
+      "top": 720,
+      "left": 290,
+      "attrs": {},
+      "rotate": 90
+    },
+    {
+      "type": "chip-zmpt101b",
+      "id": "zmpt1",
+      "top": 710,
+      "left": 710,
+      "attrs": {
+        "voltageRms": "220",
+        "frequency": "50",
+        "sensorRmsAt220": "0.80"
+      }
+    },
+    {
+      "type": "chip-ac-main",
+      "id": "ac1",
+      "top": 40,
+      "left": 650,
+      "attrs": {}
+    },
+    {
+      "type": "chip-fan-load",
+      "id": "fan1",
+      "top": 50,
+      "left": 1030,
+      "attrs": {}
+    },
+    {
+      "type": "chip-acs712",
+      "id": "acs1",
+      "top": 345,
+      "left": 710,
+      "attrs": {
+        "currentRms": "1.20",
+        "frequency": "50",
+        "sensorRmsVoltsPerAmp": "0.08"
+      }
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay1",
+      "top": 390,
+      "left": 1105,
+      "attrs": {
+        "transistor": "pnp"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "sw1",
+      "top": 210,
+      "left": 450,
+      "attrs": {}
+    },
+    {
+      "type": "chip-ac-main",
+      "id": "ac2",
+      "top": 1030,
+      "left": 650,
+      "attrs": {}
+    },
+    {
+      "type": "chip-fan-load",
+      "id": "fan2",
+      "top": 1040,
+      "left": 1030,
+      "attrs": {}
+    },
+    {
+      "type": "chip-acs712",
+      "id": "acs2",
+      "top": 1045,
+      "left": 710,
+      "attrs": {
+        "currentRms": "1.80",
+        "frequency": "50",
+        "sensorRmsVoltsPerAmp": "0.08"
+      }
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay2",
+      "top": 1090,
+      "left": 1105,
+      "attrs": {
+        "transistor": "pnp"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "sw2",
+      "top": 900,
+      "left": 450,
+      "attrs": {}
+    },
+    {
+      "type": "chip-ac-main",
+      "id": "ac3",
+      "top": 1720,
+      "left": 650,
+      "attrs": {}
+    },
+    {
+      "type": "chip-fan-load",
+      "id": "fan3",
+      "top": 1730,
+      "left": 1030,
+      "attrs": {}
+    },
+    {
+      "type": "chip-acs712",
+      "id": "acs3",
+      "top": 1735,
+      "left": 710,
+      "attrs": {
+        "currentRms": "2.40",
+        "frequency": "50",
+        "sensorRmsVoltsPerAmp": "0.08"
+      }
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay3",
+      "top": 1780,
+      "left": 1105,
+      "attrs": {
+        "transistor": "pnp"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "sw3",
+      "top": 1590,
+      "left": 450,
+      "attrs": {}
+    },
+    {
+      "type": "chip-ac-main",
+      "id": "ac4",
+      "top": 2410,
+      "left": 650,
+      "attrs": {}
+    },
+    {
+      "type": "chip-fan-load",
+      "id": "fan4",
+      "top": 2420,
+      "left": 1030,
+      "attrs": {}
+    },
+    {
+      "type": "chip-acs712",
+      "id": "acs4",
+      "top": 2425,
+      "left": 710,
+      "attrs": {
+        "currentRms": "3.00",
+        "frequency": "50",
+        "sensorRmsVoltsPerAmp": "0.08"
+      }
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay4",
+      "top": 2470,
+      "left": 1105,
+      "attrs": {
+        "transistor": "pnp"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "sw4",
+      "top": 2280,
+      "left": 450,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-text",
+      "id": "title",
+      "top": -35,
+      "left": 660,
+      "attrs": {
+        "text": "4 rangkaian arus + 1 ZMPT101B shared"
+      }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+
+    [ "esp:3V3", "mux:VCC", "red", [ "v-80", "h520", "v250" ] ],
+    [ "esp:GND", "mux:GND", "black", [ "h260", "v300" ] ],
+    [ "esp:GND", "mux:VEE", "black", [ "h250", "v325" ] ],
+    [ "esp:GND", "mux:INH", "black", [ "h240", "v350" ] ],
+    [ "esp:36", "mux:COM", "purple", [ "h190", "v120" ] ],
+    [ "esp:42", "mux:A", "orange", [ "v-300", "h620", "v520" ] ],
+    [ "esp:41", "mux:B", "orange", [ "v-330", "h650", "v550" ] ],
+    [ "esp:40", "mux:C", "orange", [ "v-360", "h680", "v580" ] ],
+
+    [ "mux:C0", "acs1:OUT", "purple", [ "h230", "v-380" ] ],
+    [ "mux:C1", "acs2:OUT", "purple", [ "h300", "v330" ] ],
+    [ "mux:C2", "acs3:OUT", "purple", [ "h360", "v1020" ] ],
+    [ "mux:C3", "acs4:OUT", "purple", [ "h420", "v1710" ] ],
+    [ "esp:10", "zmpt1:OUT", "purple", [ "v-520", "h920", "v285" ] ],
+
+    [ "esp:5V", "zmpt1:VCC", "red", [ "v-780", "h960", "v520" ] ],
+    [ "esp:GND", "zmpt1:GND", "black", [ "v-800", "h960", "v540" ] ],
+
+    [ "esp:5V", "acs1:VCC", "red", [ "v810", "h980", "v-1120" ] ],
+    [ "esp:5V", "relay1:VCC", "red", [ "v810", "h1360", "v-1090" ] ],
+    [ "esp:GND", "acs1:GND", "black", [ "v880", "h980", "v-1180" ] ],
+    [ "esp:GND", "relay1:GND", "black", [ "v880", "h1360", "v-1150" ] ],
+    [ "esp:39", "relay1:IN", "limegreen", [ "h760", "v-110" ] ],
+    [ "esp:30", "sw1:2", "orange", [ "h360", "v-260" ] ],
+    [ "esp:GND", "sw1:1", "black", [ "h300", "v-330" ] ],
+    [ "ac1:L", "relay1:NO", "red", [ "h500", "v330" ] ],
+    [ "relay1:COM", "acs1:LINE_IN", "red", [ "h-280", "v-55" ] ],
+    [ "acs1:LINE_OUT", "fan1:L", "red", [ "h150", "v-270", "h280" ] ],
+    [ "ac1:N", "fan1:N", "blue", [ "h345" ] ],
+
+    [ "esp:5V", "acs2:VCC", "red", [ "v810", "h980", "v-420" ] ],
+    [ "esp:5V", "relay2:VCC", "red", [ "v810", "h1360", "v-390" ] ],
+    [ "esp:GND", "acs2:GND", "black", [ "v880", "h980", "v-480" ] ],
+    [ "esp:GND", "relay2:GND", "black", [ "v880", "h1360", "v-450" ] ],
+    [ "esp:38", "relay2:IN", "limegreen", [ "h760", "v590" ] ],
+    [ "esp:31", "sw2:2", "orange", [ "h340", "v420" ] ],
+    [ "esp:GND", "sw2:1", "black", [ "h310", "v360" ] ],
+    [ "ac2:L", "relay2:NO", "red", [ "h500", "v80" ] ],
+    [ "relay2:COM", "acs2:LINE_IN", "red", [ "h-280", "v-55" ] ],
+    [ "acs2:LINE_OUT", "fan2:L", "red", [ "h150", "v-20", "h280" ] ],
+    [ "ac2:N", "fan2:N", "blue", [ "h345" ] ],
+
+    [ "esp:5V", "acs3:VCC", "red", [ "v1490", "h980", "v-420" ] ],
+    [ "esp:5V", "relay3:VCC", "red", [ "v1490", "h1360", "v-390" ] ],
+    [ "esp:GND", "acs3:GND", "black", [ "v1560", "h980", "v-480" ] ],
+    [ "esp:GND", "relay3:GND", "black", [ "v1560", "h1360", "v-450" ] ],
+    [ "esp:37", "relay3:IN", "limegreen", [ "h760", "v1280" ] ],
+    [ "esp:32", "sw3:2", "orange", [ "h320", "v1110" ] ],
+    [ "esp:GND", "sw3:1", "black", [ "h320", "v1050" ] ],
+    [ "ac3:L", "relay3:NO", "red", [ "h500", "v80" ] ],
+    [ "relay3:COM", "acs3:LINE_IN", "red", [ "h-280", "v-55" ] ],
+    [ "acs3:LINE_OUT", "fan3:L", "red", [ "h150", "v-20", "h280" ] ],
+    [ "ac3:N", "fan3:N", "blue", [ "h345" ] ],
+
+    [ "esp:5V", "acs4:VCC", "red", [ "v2180", "h980", "v-420" ] ],
+    [ "esp:5V", "relay4:VCC", "red", [ "v2180", "h1360", "v-390" ] ],
+    [ "esp:GND", "acs4:GND", "black", [ "v2250", "h980", "v-480" ] ],
+    [ "esp:GND", "relay4:GND", "black", [ "v2250", "h1360", "v-450" ] ],
+    [ "esp:35", "relay4:IN", "limegreen", [ "h760", "v1970" ] ],
+    [ "esp:33", "sw4:2", "orange", [ "h300", "v1800" ] ],
+    [ "esp:GND", "sw4:1", "black", [ "h330", "v1740" ] ],
+    [ "ac4:L", "relay4:NO", "red", [ "h500", "v80" ] ],
+    [ "relay4:COM", "acs4:LINE_IN", "red", [ "h-280", "v-55" ] ],
+    [ "acs4:LINE_OUT", "fan4:L", "red", [ "h150", "v-20", "h280" ] ],
+    [ "ac4:N", "fan4:N", "blue", [ "h345" ] ],
+
+    [ "ac1:L", "zmpt1:AC_L", "red", [ "v630", "h50" ] ],
+    [ "ac1:N", "zmpt1:AC_N", "blue", [ "h190", "v650", "h-140" ] ]
+  ],
+  "serialMonitor": {
+    "display": "always",
+    "newline": "lf"
+  },
+  "dependencies": {}
+}
